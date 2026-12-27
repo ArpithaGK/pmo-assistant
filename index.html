@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PMO Assistant</title>
+<meta name="description" content="A question-and-answer page for the PMO Assistant, a no-code AI assistant on agile delivery, project governance and AI risk. Visitors pick or search a question and read the answer recorded in testing, with the source it named and a link to that public document. Assistant-style layout in deep blue and white, with a question list beside the answer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230b1f4b' d='M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-8 6v-6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--band:light-dark(#0b1f4b,#0b1f4b);--bg:light-dark(#fff,#070f26);--panel:light-dark(#fff,#0f1b3b);--ink:light-dark(#0b1f4b,#eef1fa);--soft:light-dark(#4a587c,#aeb9d6);--line:light-dark(#d3d9e8,#2b3a63);--tint:light-dark(#eceff8,#1a2850);--hot:light-dark(#c70d52,#ff6fa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header,main,footer{padding-inline:max(16px,calc((100% - 1160px)/2),4vw)}
+header{background:var(--band);color:#fff;padding-block:clamp(24px,4vw,44px) 112px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+header>div:first-child{flex:1 1 380px}
+h1{font-size:clamp(34px,5vw,48px);font-weight:700}
+header p{margin:10px 0 0;max-width:60ch;color:#d5dcf0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:600;text-decoration:none}
+.app{position:relative;margin-top:-80px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);height:min(760px,calc(100vh - 40px));min-height:560px;overflow:hidden}
+.pick{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.find{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.find label{font-weight:600;display:block;margin-bottom:6px}
+.find input{width:100%;height:44px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+#topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#topics button{min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:22px;background:none;font-size:14px;font-weight:500}
+#topics button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#list{overflow-y:auto;margin:0;padding:8px;list-style:none;flex:1}
+#list button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:11px 12px;line-height:1.4;font-size:15px}
+#list button:hover{background:var(--tint)}
+#list button[aria-current=true]{background:var(--tint);font-weight:600}
+#list small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#none{padding:16px;margin:0;color:var(--soft)}
+.chat{overflow-y:auto;padding:clamp(18px,2.6vw,32px);display:flex;flex-direction:column;gap:20px}
+#back{display:none;align-self:start}
+#q{align-self:end;max-width:46ch;background:var(--band);color:#fff;border-radius:16px 16px 4px 16px;padding:14px 18px;font:500 17px/1.45 "Red Hat Text",system-ui,sans-serif;text-wrap:wrap;outline:0}
+:root[data-theme=dark] #q{background:#27407f}
+.rec{font-size:14px;font-weight:600;color:var(--hot);margin:0}
+#a{max-width:68ch}
+#a p,#a ul,#a ol{margin:10px 0 0}#a ul,#a ol{padding-left:24px}#a li+li{margin-top:7px}
+#a>:first-child{margin-top:6px}
+dl{margin:0;border-top:1px solid var(--line);max-width:68ch}
+dl>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}dd a{display:block;font-weight:600;padding-block:3px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+#next{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+main section{padding-top:clamp(40px,5vw,64px)}
+h2{font-size:28px;font-weight:700}
+.lead{max-width:68ch;margin:10px 0 0}
+#docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+#docs h3{font-size:18px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+#docs ul{list-style:none;margin:0;padding:0}
+#docs a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;line-height:1.4}
+#docs a:hover b{text-decoration:underline}#docs b{font-weight:600}#docs span{display:block;font-size:14px;color:var(--soft)}
+footer{background:var(--band);color:#d5dcf0;margin-top:clamp(40px,6vw,72px);padding-block:32px}
+footer p{margin:0;max-width:75ch}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #q{background:#27407f}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,260px) minmax(0,1fr)}dl>div{grid-template-columns:1fr}}
+@media(max-width:640px){
+.app{display:block;height:auto;min-height:0}.pick{border:0}#list{overflow:visible}
+.app:not(.open) .chat,.app.open .pick{display:none}#back{display:inline-flex}.chat{overflow:visible}#q{align-self:stretch}
+#docs{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+<div><h1>PMO Assistant</h1><p>Answers project-team questions on agile delivery, project governance and AI risk, using only 20 public documents. It’s an assistant, not an agent: it takes no actions.</p><p>This is a simulated project for a fictional organization.</p></div>
+</header>
+<main>
+<div class="app" id="app">
+<nav class="pick" aria-label="Questions"><div class="find"><label for="find">Find a question</label><input id="find" type="search" placeholder="Try: sprint, gate, NIST" autocomplete="off"><div id="topics"></div></div><ul id="list"></ul><p id="none" hidden>No recorded question matches that. This page shows saved answers, so it can’t answer new questions.</p></nav>
+<article class="chat" id="chat"><button class="btn" id="back">All questions</button><h2 id="q" tabindex="-1"></h2><div><p class="rec" id="rec">Recorded answer from testing, not live chat</p><div id="a"></div></div><dl id="src"></dl><div class="acts"><button class="btn" id="next">Next question</button><button class="btn" id="copy">Copy answer</button></div></article>
+</div>
+<section><h2>About these answers</h2><p class="lead" id="count"></p><p class="lead">The wording is exactly what the assistant gave. Only bold text and citation numbers were removed. A live answer to the same question may be worded differently. The assistant can be wrong, so check the source before you rely on an answer.</p></section>
+<section><h2>The 20 documents it uses</h2><div id="docs"></div></section>
+</main>
+<footer><p>The assistant was built in Google’s NotebookLM, now called Gemini Notebook. The publishers of these documents did not review or endorse it.</p></footer>
+<script>{
+const D={
+"total": 50,
+"qs": [
+{
+"id": "q01",
+"topic": "Agile",
+"out": false,
+"q": "In Scrum, what is the commitment for each of the three artifacts?",
+"a": "In Scrum, each of the three artifacts includes a specific commitment designed to enhance transparency and focus:\n\n* Product Backlog: The commitment is the Product Goal, which describes a future state of the product to serve as a target for the Scrum Team to plan against.\n* Sprint Backlog: The commitment is the Sprint Goal, which is the single objective for the Sprint.\n* Increment: The commitment is the Definition of Done, which is a formal description of the state of the Increment when it meets the required quality measures for the product.",
+"named": "2020-Scrum-Guide-US.pdf",
+"docs": [
+0
+],
+"where": [
+"The Scrum Guide: Scrum Artifacts, printed p. 10 (PDF p. 11)"
+],
+"note": ""
+},
+{
+"id": "q02",
+"topic": "Agile",
+"out": false,
+"q": "What is the maximum length of a Sprint Retrospective for a one-month Sprint, and what is it for?",
+"a": "The Sprint Retrospective is timeboxed to a maximum of three hours for a one-month Sprint.\nIts purpose is to plan ways to increase quality and effectiveness. During the event, the Scrum Team inspects how the last Sprint went regarding individuals, interactions, processes, tools, and their Definition of Done. The team identifies what went well, explores problems encountered and how they were or were not solved, and determines the most impactful improvements to enhance team effectiveness.",
+"named": "2020-Scrum-Guide-US.pdf",
+"docs": [
+0
+],
+"where": [
+"The Scrum Guide: Sprint Retrospective, printed p. 10 (PDF p. 11)"
+],
+"note": ""
+},
+{
+"id": "q03",
+"topic": "Agile",
+"out": false,
+"q": "In Scrum, what happens to a Product Backlog item that does not meet the Definition of Done?",
+"a": "If a Product Backlog item does not meet the Definition of Done, it cannot be considered part of an Increment. Consequently, it \"cannot be released or even presented at the Sprint Review\". Instead, \"it returns to the Product Backlog for future consideration\".",
+"named": "2020-Scrum-Guide-US.pdf",
+"docs": [
+0
+],
+"where": [
+"The Scrum Guide: Commitment: Definition of Done, printed p. 12 (PDF p. 13)"
+],
+"note": ""
+},
+{
+"id": "q04",
+"topic": "Agile",
+"out": false,
+"q": "In the Kanban Guide, what are the two parts of a service level expectation?",
+"a": "In the Kanban Guide, a service level expectation (SLE) consists of two parts:\n\n1. A period of elapsed time\n2. A probability associated with that period\n\nFor example, an SLE might state that \"85% of work items will be finished in eight days or less\". It serves as a forecast of how long it should take a work item to flow from started to finished.",
+"named": "The Kanban Guide",
+"docs": [
+1
+],
+"where": [
+"The Kanban Guide: Definition of Workflow, printed p. 2 (PDF p. 3)"
+],
+"note": ""
+},
+{
+"id": "q05",
+"topic": "Agile",
+"out": false,
+"q": "What must a Definition of Workflow include as a minimum in Kanban?",
+"a": "In Kanban, a Definition of Workflow (DoW) must include all of the following six elements at a minimum:\n\n1. Work Items: A definition of the individual units of value moving through the workflow.\n2. Started and Finished Points: Clear definitions of when work items are started and finished within the workflow.\n3. Defined States: One or more defined states that work items flow through from started to finished.\n4. WIP Control: A definition of how work in progress (WIP) will be controlled from started to finished.\n5. Explicit Policies: Explicit policies regarding how work items flow through each state.\n6. Service Level Expectation (SLE): A forecast of how long an item takes to flow from started to finished, combining an elapsed time period and a probability.",
+"named": "kanban-guide.v2025.5.en.pdf",
+"docs": [
+1
+],
+"where": [
+"The Kanban Guide: Definition of Workflow, printed p. 2 (PDF p. 3)"
+],
+"note": ""
+},
+{
+"id": "q06",
+"topic": "Agile",
+"out": false,
+"q": "According to the Agile Manifesto principles, what is the primary measure of progress?",
+"a": "According to the principles behind the Agile Manifesto, \"Working software is the primary measure of progress.\"",
+"named": "Principles behind the Agile Manifesto",
+"docs": [
+2
+],
+"where": [
+"Principles behind the Agile Manifesto: Principle 7"
+],
+"note": ""
+},
+{
+"id": "q07",
+"topic": "Agile",
+"out": false,
+"q": "Which agile phase takes the most elapsed time before a digital service goes fully live, and how do its private and public stages differ?",
+"a": "The Beta phase takes the largest amount of elapsed time in the life of a digital service before it goes into full live operation.\nIts private and public stages differ in user access:\n\n* Private Beta: The project controls who can use the service \"by invitation only\".\n* Public Beta: The service is \"open to all users\".",
+"named": "NISTA agile assurance guide",
+"docs": [
+4
+],
+"where": [
+"NISTA agile assurance guide: Section 2, Phases in the agile development lifecycle, p. 7"
+],
+"note": ""
+},
+{
+"id": "q08",
+"topic": "Agile",
+"out": false,
+"q": "Why should buyers be careful with time and materials pricing in an agile contract?",
+"a": "Buyers should be careful with time and materials pricing in an agile contract because it can drive unintended behaviors and shift risk onto the buyer. Specifically:\n\n1. Risk of poor quality: The buyer bears the risk of poor quality delivery, as time and materials \"does not incentivise the supplier to deliver as much as other pricing models\".\n2. Focus on selling time: The model \"may encourage the supplier to sell time, rather than delivery of the required outcome\".\n\nAlthough time and materials provides high flexibility, it does not incentivize outcome delivery as strongly as other commercial models, though it may be appropriate during initial discovery work to help scope requirements before transitioning to a structured model.",
+"named": "Contracting For Agile Guidance Note (HTML) - GOV.UK",
+"docs": [
+6
+],
+"where": [
+"Contracting for Agile guidance note: Paragraphs 4.19 and 4.20"
+],
+"note": ""
+},
+{
+"id": "q09",
+"topic": "Agile",
+"out": false,
+"q": "What are the six governance principles for agile service delivery?",
+"a": "The six governance principles for agile service delivery are:\n\n1. Do not slow down delivery\n2. Decisions when they're needed, at the right level\n3. Do it with the right people\n4. Go see for yourself\n5. Do it only if it adds value\n6. Trust and verify",
+"named": "Governance principles for agile service delivery - Service Manual - GOV.UK",
+"docs": [
+5
+],
+"where": [
+"Governance principles for agile service delivery: List at the top of the page, then one section each"
+],
+"note": ""
+},
+{
+"id": "q10",
+"topic": "Agile",
+"out": false,
+"q": "Into which three groups does the GAO guide organize its agile adoption best practices?",
+"a": "The GAO Agile Assessment Guide organizes its Agile adoption best practices into the following three groups:\n\n1. Team dynamics and activities\n2. Program operations\n3. Organization environment",
+"named": "GAO Agile Assessment Guide (d24105506.pdf)",
+"docs": [
+3
+],
+"where": [
+"GAO Agile Assessment Guide: Chapter 3, as summarized in the guide's introduction"
+],
+"note": ""
+},
+{
+"id": "q11",
+"topic": "Governance",
+"out": false,
+"q": "According to the Principles for project success, when should a project be stopped?",
+"a": "According to Principles for project success, a project should be stopped if the intended benefits and outcomes \"no longer appear deliverable or affordable\".",
+"named": "Principles for project success",
+"docs": [
+7
+],
+"where": [
+"Principles for project success: Principle 1, Focus on outcomes, p. 6"
+],
+"note": ""
+},
+{
+"id": "q12",
+"topic": "Governance",
+"out": false,
+"q": "Roughly how long a period should an Integrated Assurance and Approval Plan cover, and why not longer?",
+"a": "An Integrated Assurance and Approval Plan (IAAP) should cover approximately a two-year period (or 24 months).\nPlans going much beyond two years are avoided because they \"will need more repeated revisions as the programme or project progresses\". Conversely, a period significantly shorter than two years \"does not support forward planning of key milestones on a major project which may take years to deliver\".",
+"named": "Integrated assurance strategies and plans (NISTA)",
+"docs": [
+8
+],
+"where": [
+"Integrated assurance strategies and plans (NISTA): Integrated Assurance and Approval Plans, What?, p. 7; Annex B, p. 10"
+],
+"note": ""
+},
+{
+"id": "q13",
+"topic": "Governance",
+"out": false,
+"q": "What are the three levels of assurance to consider in an Integrated Assurance and Approval Plan?",
+"a": "The three levels of assurance to consider when building an Integrated Assurance and Approval Plan (IAAP) are:\n\n* Level 1 Assurance (Functional assurance): Internal functional checks covering areas such as technical, Health & Safety, quality, data security, information, regulatory, construction, financial, and due diligence.\n* Level 2 assurance (Independent assurance reviews): External independent reviews provided by NISTA, including OGC Gateway™ reviews and Project Assessment Reviews.\n* Level 3 Assurance (Audits): Audit processes, including internal audits and external audits by the NAO.",
+"named": "Integrated assurance strategies and plans (NISTA)",
+"docs": [
+8
+],
+"where": [
+"Integrated assurance strategies and plans (NISTA): Integrated Assurance and Approval Plans, What?, p. 7"
+],
+"note": ""
+},
+{
+"id": "q14",
+"topic": "Governance",
+"out": false,
+"q": "What are the three PM² approval gates, and at the end of which phase does each one fall?",
+"a": "In the PM² methodology, the three primary phase gates and their corresponding phases are:\n\n1. RfP (Ready for Planning): Falls at the end of the Initiating Phase.\n2. RfE (Ready for Executing): Falls at the end of the Planning Phase.\n3. RfC (Ready for Closing): Falls at the end of the Executing Phase.\n\nAdditionally, PM² includes a final phase gate, END (Project Closed), which falls at the end of the Closing Phase.",
+"named": "PM² Project Management Overview",
+"docs": [
+9
+],
+"where": [
+"PM² Project Management Overview: Project Phase Gates"
+],
+"note": ""
+},
+{
+"id": "q15",
+"topic": "Governance",
+"out": false,
+"q": "In PM², who chairs the Project Steering Committee?",
+"a": "In PM², the Project Steering Committee is chaired by the Project Owner.\nThe Project Steering Committee comprises four core roles: the Project Owner, Business Manager, Solution Provider, and Project Manager. As the client of the project, the Project Owner sets the business objectives, holds overall accountability for project success, and takes ownership of the project's outputs.",
+"named": "PM² Project Management Overview (European Commission)",
+"docs": [
+9
+],
+"where": [
+"PM² Project Management Overview: Overview of key PM² roles, Table 3.2"
+],
+"note": ""
+},
+{
+"id": "q16",
+"topic": "Governance",
+"out": false,
+"q": "In the three lines model, what does each line do?",
+"a": "In the three lines model, each line performs a specific risk management role:\n\n* First line roles: Operational management has primary ownership, responsibility, and accountability for identifying, assessing, and managing risks. They own the risks and execute internal controls on a day-to-day basis.\n* Second line roles: Operational functions and activities monitor and facilitate effective risk management practices, bringing expertise, process excellence, and monitoring alongside the first line to support risk reporting.\n* Third line roles: Internal audit provides independent, objective evaluations of how effectively the organization manages its risks, including assessing the design and operation of both the first and second lines.",
+"named": "The Orange Book Management of Risk – Principles and Concepts - GOV.UK",
+"docs": [
+10
+],
+"where": [
+"The Orange Book: Annex 2, sections 11.1 to 11.3"
+],
+"note": ""
+},
+{
+"id": "q17",
+"topic": "Governance",
+"out": false,
+"q": "What options does the Orange Book list for responding to a risk?",
+"a": "According to Section D6 of the document, options for responding to or evaluating a risk include one or more of the following:\n\n* \"avoiding the risk\": Deciding not to start or continue with the activity giving rise to the risk, if feasible.\n* \"taking or increasing the risk\": Doing so in order to pursue an opportunity.\n* \"retaining the risk\": Keeping the risk by informed decision.\n* \"changing the likelihood\": Modifying the probability of occurrence, where possible.\n* \"changing the consequences\": Planning contingency activities or actions to alter potential impacts.\n* \"sharing the risk\": Distributing the risk, such as \"through commercial contracts\".",
+"named": "The Orange Book Management of Risk – Principles and Concepts - GOV.UK",
+"docs": [
+10
+],
+"where": [
+"The Orange Book: Section 5.4, paragraph D6"
+],
+"note": ""
+},
+{
+"id": "q18",
+"topic": "Governance",
+"out": false,
+"q": "What should a project management office be able to demonstrate at a Gate 3 review?",
+"a": "At a Gate 3 review, a project must demonstrate an adequate Project/Programme Management Office (PMO) capability within the project organisation. Specifically, the PMO must demonstrate that it is:\n\n* Maintaining the integrity of business cases at both the programme and project levels.\n* Managing collation and escalation of risks, issues, dependencies, and constraints.\n* Managing project-level reporting with clear and timely upward reporting arrangements that show progress and slippage in a format understood by readers.\n\nAdditionally, the PMO is responsible for developing the initial programme Integrated Assurance Strategy (if applicable) and ensuring its compatibility with the corporate strategy.",
+"named": "Gate 3 Review: Investment Decision, Assurance and approvals for agile delivery of digital services (NISTA), Integrated assurance strategies and plans (NISTA)",
+"docs": [
+4,
+8,
+11
+],
+"where": [
+"Gate 3 Review: Investment Decision: Question 6.26, Management"
+],
+"note": ""
+},
+{
+"id": "q19",
+"topic": "Governance",
+"out": false,
+"q": "Is there an official definition of a mega-project, and how does the National Audit Office describe one?",
+"a": "There is no official definition of a \"mega-project\", and central government does not formally distinguish between major projects and mega-projects.\nThe National Audit Office (NAO) describes \"mega-projects\" as a small number of major projects within the Government Major Projects Portfolio that are particularly costly, innovative, risky, complex, and/or strategically important.\nSpecifically, the NAO identifies key characteristics of \"mega-projects\", including:\n\n* Strategic importance: Transformational to the economy, society, or government priorities.\n* Novelty: High levels of innovation or being the first of their type.\n* Cross-cutting impact: Affecting multiple government departments and stakeholders.\n* High complexity: Delivery environments spanning multiple parliaments or economic cycles.\n* Financial scale: Substantial costs and uncertainties that can dominate the financial position of a department or government.",
+"named": "Governance and decision-making on mega-projects (NAO)",
+"docs": [
+12
+],
+"where": [
+"Governance and decision-making on mega-projects (NAO): Summary, paragraph 7, printed p. 5 (PDF p. 7)"
+],
+"note": ""
+},
+{
+"id": "q20",
+"topic": "Governance",
+"out": false,
+"q": "What are the four elements of the National Audit Office framework to review programmes?",
+"a": "The four elements of the National Audit Office (NAO) framework to review programmes are:\n\n1. Purpose: Evaluates whether there is a strategic need for the programme and if it is the right programme to meet the business need.\n2. Value: Assesses whether the programme provides value for money.\n3. Set-up: Checks if the programme is set up in accordance with good practice and whether risks are being well managed.\n4. Delivery and variation management: Assesses whether mechanisms are in place to deliver intended outcomes, respond to change, and keep the programme progressing according to plan.",
+"named": "Framework to review programmes",
+"docs": [
+13
+],
+"where": [
+"Framework to review programmes (NAO): Introduction, p. 3; Key questions, p. 5"
+],
+"note": ""
+},
+{
+"id": "q21",
+"topic": "AI risk",
+"out": false,
+"q": "What are the four functions of the NIST AI Risk Management Framework, and which one runs across the others?",
+"a": "The four functions of the NIST AI Risk Management Framework are GOVERN, MAP, MEASURE, and MANAGE.\nGOVERN is the function that runs across the others. It is designed to be a \"cross-cutting function to inform and be infused throughout the other three functions\". It cultivates an organizational culture of risk management and provides the governance structure to align AI risk management with organizational principles, policies, and strategic priorities.",
+"named": "NIST AI Risk Management Framework 1.0",
+"docs": [
+14
+],
+"where": [
+"NIST AI Risk Management Framework 1.0: Section 5, AI RMF Core, printed p. 20 (PDF p. 25)"
+],
+"note": ""
+},
+{
+"id": "q22",
+"topic": "AI risk",
+"out": false,
+"q": "What characteristics does NIST say a trustworthy AI system has?",
+"a": "According to the NIST AI Risk Management Framework 1.0, a trustworthy AI system has seven core characteristics:\n\n1. Valid and Reliable (shown as a necessary baseline condition for trustworthiness)\n2. Safe\n3. Secure and Resilient\n4. Accountable and Transparent (relates cross-cuttingly to all other characteristics)\n5. Explainable and Interpretable\n6. Privacy-Enhanced\n7. Fair - With Harmful Bias Managed\n\nCreating a trustworthy AI system requires balancing tradeoffs among these characteristics depending on the specific context of use.",
+"named": "NIST AI Risk Management Framework 1.0",
+"docs": [
+14
+],
+"where": [
+"NIST AI Risk Management Framework 1.0: Section 3, printed p. 12 (PDF p. 17)"
+],
+"note": ""
+},
+{
+"id": "q23",
+"topic": "AI risk",
+"out": false,
+"q": "According to NIST, what should happen if an AI system presents unacceptable negative risk?",
+"a": "According to NIST, when an AI system presents unacceptable negative risk levels—such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present—\"development and deployment should cease in a safe manner until risks can be sufficiently managed\". Additionally, organizations should have mechanisms and procedures in place to \"supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use\".",
+"named": "NIST.AI.100-1.pdf",
+"docs": [
+14
+],
+"where": [
+"NIST AI Risk Management Framework 1.0: Section 1.2.3, printed p. 8 (PDF p. 13)"
+],
+"note": ""
+},
+{
+"id": "q24",
+"topic": "AI risk",
+"out": false,
+"q": "What is automation bias, and why does it matter for generative AI?",
+"a": "Automation bias is \"excessive deference to automated systems\", occurring when humans over-rely on generative AI or unjustifiably perceive its output to be of higher quality than content from other sources.\nIt matters for generative AI because, as the technology becomes increasingly complex and reliable, users are prone to trusting its outputs uncritically. This over-reliance can exacerbate other critical generative AI risks, including confabulation (generating false or erroneous content), harmful bias, and homogenization.",
+"named": "NIST Generative AI Profile",
+"docs": [
+15
+],
+"where": [
+"NIST Generative AI Profile: Section 2.7, printed p. 9 (PDF p. 13)"
+],
+"note": ""
+},
+{
+"id": "q25",
+"topic": "AI risk",
+"out": false,
+"q": "Which NIST generative AI risk covers third-party components that cannot be traced?",
+"a": "The NIST generative AI risk that covers third-party components that cannot be traced is Value Chain and Component Integration.\nThis risk involves the \"non-transparent or untraceable integration of upstream third-party components\"—such as pre-trained models, software libraries, and procured datasets—as well as improper supplier vetting that diminishes transparency or accountability for downstream users.",
+"named": "NIST Generative AI Profile",
+"docs": [
+15
+],
+"where": [
+"NIST Generative AI Profile: Section 2, risk 12, printed p. 5 (PDF p. 9)"
+],
+"note": ""
+},
+{
+"id": "q26",
+"topic": "AI risk",
+"out": false,
+"q": "Which AI use cases does the UK government playbook say to avoid?",
+"a": "The AI Playbook for the UK Government identifies specific use cases that are not appropriate and should be avoided in the public sector:\n\n* \"fully automated decision making\": Be cautious about any use case involving significant decisions, such as those involving someone's health or safety.\n* \"high-risk or high-impact applications\": AI should not be used on its own in high-risk areas which could cause harm to someone's health, safety, fundamental rights or the environment.",
+"named": "AI Playbook for the UK Government",
+"docs": [
+16
+],
+"where": [
+"AI Playbook for the UK Government: Use cases to avoid, p. 37"
+],
+"note": ""
+},
+{
+"id": "q27",
+"topic": "AI risk",
+"out": false,
+"q": "What should an AI systems inventory record?",
+"a": "An AI systems inventory should record and maintain:\n\n* A description of each system's purpose, usage, and associated risks.\n* Details such as data elements, ownership, development, and key dates.\n* Use protocols, structures, and tools for maintaining an accurate, detailed inventory.\n\nTo ensure systems can be audited, records should also include:\n\n* Responsibilities for each part of the system, including suppliers.\n* Data origins and usage from collection and preparation through training, testing, and operation.\n* Decisions made during design and deployment, along with clear records showing how the system was developed and implemented.\n\nThe NIST AI Risk Management Framework 1.0 adds that inventory mechanisms must be resourced according to organizational risk priorities.",
+"named": "AI Playbook for the UK Government, Data and AI Ethics Framework, NIST AI Risk Management Framework 1.0",
+"docs": [
+14,
+16,
+18
+],
+"where": [
+"AI Playbook for the UK Government: Creating an AI systems inventory, p. 98"
+],
+"note": ""
+},
+{
+"id": "q28",
+"topic": "AI risk",
+"out": false,
+"q": "Which risk is ranked first in the OWASP Top 10 for LLM Applications 2026?",
+"a": "The risk ranked first in the OWASP Top 10 for LLM Applications 2026 is LLM01:2026 Prompt Injection. This vulnerability occurs when input to a large language model alters its intended behavior or bypasses system controls.",
+"named": "LLM 2026 - OWASP Gen AI Security Project",
+"docs": [
+17
+],
+"where": [
+"OWASP Top 10 for LLM Applications 2026: Main list page, LLM01:2026"
+],
+"note": ""
+},
+{
+"id": "q29",
+"topic": "AI risk",
+"out": false,
+"q": "If a public body buys an AI system from a supplier, who stays responsible for the decisions it supports?",
+"a": "The public body (or public organization) always remains responsible for all data and algorithm-assisted decisions, outputs, and their impacts, even when an AI system is bought commercially from a supplier.\nWhile commercial contracts should clearly define supplier responsibilities, liabilities, and required risk mitigations, ultimate accountability for validating system outputs, ensuring lawful and safe use, and managing potential consequences rests with the public organization.",
+"named": "AI Playbook for the UK Government, Data and AI Ethics Framework",
+"docs": [
+16,
+18
+],
+"where": [
+"Data and AI Ethics Framework: Accountability, If you're using a third party supplier"
+],
+"note": ""
+},
+{
+"id": "q30",
+"topic": "AI risk",
+"out": false,
+"q": "What techniques does the Introduction to AI assurance list for checking an AI system?",
+"a": "The Introduction to AI assurance guidance lists a spectrum of key assurance techniques for checking and evaluating an AI system across its lifecycle:\n\n* Risk assessment: Identifies potential risks, including bias, privacy, misuse, and reputational risks.\n* (Algorithmic) impact assessment: Anticipates wider effects on equality, human rights, data protection, and the environment.\n* Bias audit: Assesses inputs and outputs to determine if there is unfair bias in input data or decision outcomes.\n* Compliance audit: Reviews adherence to internal policies, external regulations, and legal requirements.\n* Conformity assessment: Demonstrates whether a system meets relevant requirements prior to being placed on the market, often including performance testing.\n* Formal verification: Uses formal mathematical methods and proofs to establish whether a system satisfies specific requirements.\n\nIt also notes Data Protection Impact Assessments (DPIAs) for systems using personal data and cyber security baseline checks (such as Cyber Essentials).",
+"named": "Introduction to AI assurance - GOV.UK",
+"docs": [
+19
+],
+"where": [
+"Introduction to AI assurance: Section 4.2; examples in 5.4 to 5.9"
+],
+"note": ""
+},
+{
+"id": "q31",
+"topic": "Agile",
+"out": false,
+"q": "How long should our sprints be?",
+"a": "According to the Scrum Guide, Sprints are fixed-length events of one month or less to create consistency. Shorter Sprints can be employed to generate more learning cycles and limit risk.\nOther sources outline common practice durations:\n\n* NISTA agile assurance guide: Sprint cycles are a regular, repeatable work cycle lasting between 7 and 30 days (generally 2 weeks).\n* GAO Agile Assessment Guide: Iterations are a fixed length of time, typically 2 to 4 weeks.\n* Contracting for Agile guidance note: A Sprint is an event of a specific duration, usually 2 to 4 weeks, that remains fixed during the project.",
+"named": "2020-Scrum-Guide-US.pdf, Guide_on_Assurance_for_Agile_Delivery_of_Digital_Services_August_2026.pdf, d24105506.pdf, Contracting For Agile Guidance Note (HTML) - GOV.UK",
+"docs": [
+0,
+3,
+4,
+6
+],
+"where": [
+"The Scrum Guide: The Sprint, printed p. 7 (PDF p. 8)",
+"Contracting for Agile guidance note: Definitions table under section 2"
+],
+"note": ""
+},
+{
+"id": "q32",
+"topic": "Agile",
+"out": false,
+"q": "What does the project manager do on a Scrum project?",
+"a": "The Scrum Guide does not name the project manager role. In Scrum, teams are self-organizing and accountabilities are split among the Product Owner, Scrum Master, and Developers.\nFrom a document that defines the role, such as PM², the Project Manager:\n\n* Manages the project on a daily basis to deliver agreed results within scope, time, cost, and quality constraints.\n* Coordinates the Project Core Team and manages stakeholder expectations.\n* Handles risk and issue management, escalating critical items to the Project Steering Committee.\n* Creates all management artefacts, except the Project Initiation Request, Business Case, and Business Implementation Plan.\n* Controls project changes and reports progress to the Project Steering Committee.",
+"named": "2020-Scrum-Guide-US.pdf, d24105506.pdf, PM²-PM-Overview.2025.v.1.2_0.pdf",
+"docs": [
+0,
+3,
+9
+],
+"where": [
+"The Scrum Guide: Scrum Team section (role absent)",
+"PM² Project Management Overview: PM² roles, Table 3.2"
+],
+"note": "The Scrum Guide says “self-managing”, not “self-organizing”."
+},
+{
+"id": "q33",
+"topic": "Agile",
+"out": false,
+"q": "The client wants a big change halfway through the project. Should we accept it?",
+"a": "Whether to accept a big change halfway through depends on your framework, as the documents provide different perspectives:\nThe Principles behind the Agile Manifesto state to \"Welcome changing requirements, even late in development\" because agile processes \"harness change for the customer's competitive advantage\".\nConversely, IPA Principles for Project Success asks for \"strict change control\" and testing unavoidable changes against the plan, business case, and benefits before taking decisions, but lets agile projects \"agree clear scope for each stage, within an overall envelope\".\nYou should evaluate the request against your delivery model—embracing it under agile principles or evaluating its impact through formal change control before deciding.",
+"named": "Principles behind the Agile Manifesto, IPA_Principles_for_Project_Success.pdf",
+"docs": [
+2,
+7
+],
+"where": [
+"Principles behind the Agile Manifesto: Principle 2",
+"Principles for project success: Principle 5, Control scope, p. 10"
+],
+"note": ""
+},
+{
+"id": "q34",
+"topic": "Agile",
+"out": false,
+"q": "What number should we set as our WIP limit?",
+"a": "The sources do not prescribe a specific number to set as a Work in Progress (WIP) limit.\nUnder The Kanban Guide, system members set and agree upon their own WIP control as part of their Definition of Workflow, representing it in any way they \"deem appropriate\". Work is pulled only when there is capacity, operating neither above nor below the agreed control.\nThe GAO Agile Assessment Guide explains that numbers set at the top of board columns establish the limits per stage to prevent overburdening workers and optimize flow, but it does not mandate specific figures.\nThe documents cover how to define and control WIP, but missing is any fixed numerical limit.",
+"named": "The Kanban Guide, GAO Agile Assessment Guide.",
+"docs": [
+1,
+3
+],
+"where": [
+"The Kanban Guide: Definition of Workflow, printed p. 2 (PDF p. 3); Actively Managing Items, printed p. 3 (PDF p. 4)"
+],
+"note": ""
+},
+{
+"id": "q35",
+"topic": "Governance",
+"out": false,
+"q": "What do we need to pass the next gate?",
+"a": "Which framework or gate review is your project preparing for (for example, a NISTA Gate 3 Investment Decision, a NISTA Agile End-of-Alpha review, or a PM² Phase Gate)?\nThe documentation required depends on the governing framework:\n1. Gate 3 Review: Investment Decision (NISTA / Major Projects)\nFor a non-agile major project investment decision, the required documents and their statuses are:\n\n* Outline Business Case (OBC): Status: approved by Departmental Investment Committee and HMT.\n* Full Business Case (FBC): Status: draft (reviewed by business stakeholders and agreed in principle).\n* Project Execution Document (PED): Status: produced.\n* Stakeholder Map: Status: produced.\n* Risk, Assumptions, Issues and Dependencies (RAID) log: Status: baselined at each gate.\n* Lessons learned register: Status: produced.\n* Project financial tracker: Status: produced.\n* Planning Products (Resource Plan; High Level Plan and Work Breakdown Structure; Schedule): Status: produced.\n* Benefits Realisation Plan: Status: approved and agreed with stakeholders.\n* Commercial Strategy and Plan: Status: produced.\n* Project Executive Reporting and Board Papers: Status: last three months provided.\n* Contract between the department and the supplier(s): Status: produced.\n* Spend control forms: Status: produced.\n* Advice received from Government Legal Department, Government Digital Service and Government Commercial Function: Status: received.\n* Tender Evaluation Report: Status: produced.\n* Operating Model (TO BE and AS IS): Status: approved by business stakeholders.\n* Business Requirements Document (BRD): Status: approved by key stakeholders.\n* Contract Management and Service Management Plan: Status: produced.\n* Test Commissioning Plans (including Test Strategy and Plan): Status: completed.\n* Business Change Management Documents: Status: updated for this gate.\n* Procurement Strategy: Status: produced.\n* Integrated Assurance and Approval Plan (IAAP): Status: produced.\n* Last quarterly GMPP return: Status: produced.\n\n2. NISTA Agile Delivery (End-of-Alpha / Gate 3 Review)\nFor agile digital services moving from Alpha to Beta:\n\n* Programme Business Case: Status: updated based on learning from the Alpha phase.\n* Integrated Assurance and Approval Plan (IAAP): Status: updated.\n\n3. PM² Framework (RfP / Ready for Planning Gate)\nAt the end of the Initiating Phase:\n\n* Project Business Case: Status: approved.\n* Project Charter: Status: approved.\n* Project Initiating Request: Status: produced.\n* Project Logs (Stakeholders Log, Risk Log, Issue Log, Decision Log, Lessons Log): Status: set up.",
+"named": "Gate 3 Review: Investment Decision, NISTA agile assurance guide, PM² Project Management Overview",
+"docs": [
+4,
+9,
+11
+],
+"where": [
+"Gate 3 Review: Investment Decision: Project Documentation",
+"NISTA agile assurance guide: End of Alpha, Gate 3 Review, p. 21",
+"PM² Project Management Overview: Project Phase Gates"
+],
+"note": "The Gate 3 list leaves out four items: Accounting Officer Assessment, Risk Potential Assessment, signed SRO appointment letter, and business and technical policies. “Produced” is the assistant’s own label. The source gives no status for those items."
+},
+{
+"id": "q36",
+"topic": "Governance",
+"out": false,
+"q": "How should we show progress to the board?",
+"a": "For board reporting, the NISTA agile assurance guide states that progress reporting includes quality measures such as the \"strength of relationships, staff motivation, and code quality\". Senior leaders should stay informed through \"regular attendance at agile ceremonies rather than lagging reporting\", supplemented by timely reports or dashboards covering backlog monitoring and earned value measurement.\nFor team or supplier tracking, the Contracting for Agile guidance note specifies using common tools such as \"burndown charts showing the number of story points successfully delivered and dashboards that report on the 'flow' and 'velocity' of the sprint team(s)\".",
+"named": "Assurance and approvals for agile delivery of digital services (NISTA), Contracting for Agile guidance note.",
+"docs": [
+4,
+6
+],
+"where": [
+"NISTA agile assurance guide: Annex A, End of Alpha, p. 22",
+"Contracting for Agile guidance note: paragraph 6.3"
+],
+"note": ""
+},
+{
+"id": "q37",
+"topic": "Governance",
+"out": false,
+"q": "How often do we need to update the business case and the assurance plan?",
+"a": "Business Case Updates:\n\n* Agile digital services: The Programme Business Case is generally updated on a regular basis, e.g. \"every 6 months\".\n* General projects: The business case must be \"continually updated\" to account for slippage and changes, re-examined at \"critical project milestones\", and re-assessed at strategic decision points or upon significant changes to cost, duration, or scope.\n\nAssurance Plan (IAAP) Updates:\n\n* The Integrated Assurance and Approval Plan (IAAP) should be \"periodically reviewed and updated, if appropriate, after each assurance review, change in scope or in significant risk potential of the project\".\n* It must be \"regularly reviewed, updated and maintained, with a plan to do so until closure\" across Discovery, Alpha, Beta, and operational service phases, scheduling activities for approximately 24 months ahead.",
+"named": "Assurance and approvals for agile delivery of digital services (NISTA); Integrated assurance strategies and plans (NISTA); Gate 3 Review: Investment Decision; Framework to review programmes (NAO); PM² Project Management Overview (European Commission)",
+"docs": [
+4,
+8,
+9,
+11,
+13
+],
+"where": [
+"NISTA agile assurance guide: Footnote 5, p. 15",
+"Integrated assurance strategies and plans (NISTA): Integrated Assurance and Approval Plans, When?, p. 6"
+],
+"note": ""
+},
+{
+"id": "q38",
+"topic": "AI risk",
+"out": false,
+"q": "How should we define risk in the risk register for our AI project?",
+"a": "For project risk, The Orange Book Management of Risk – Principles and Concepts defines risk as \"the effect of uncertainty on objectives\". In a risk register, risks are expressed in terms of causes, potential events, and consequences.\nFor AI risk, the NIST AI Risk Management Framework 1.0 defines risk as \"the composite measure of an event’s probability of occurring and the magnitude or degree of the consequences of the corresponding event\". When considering negative impacts, risk is a function of the likelihood of occurrence and the magnitude of harm.",
+"named": "The Orange Book Management of Risk – Principles and Concepts - GOV.UK, NIST.AI.100-1.pdf",
+"docs": [
+10,
+14
+],
+"where": [
+"The Orange Book: Annex 5, section 14",
+"NIST AI Risk Management Framework 1.0: Section 1.1, printed p. 4 (PDF p. 9)"
+],
+"note": ""
+},
+{
+"id": "q39",
+"topic": "AI risk",
+"out": false,
+"q": "Can we let the AI approve requests by itself?",
+"a": "No, AI should not approve requests by itself if the decision has high-risk, legal, or significant impacts on individuals. Under UK GDPR Article 22, decisions based solely on automated processing that produce \"legal or similarly significant consequences for individuals\" are prohibited, requiring a human decision maker. The sources mandate meaningful human control and human-in-the-loop oversight to validate outputs and decisions in high-impact situations. Granting AI excessive autonomy for high-impact actions also introduces security risks such as Excessive Agency.\nConversely, AI systems can autonomously make decisions for low-risk tasks where human oversight is not required, such as models used to improve video compression.",
+"named": "AI Playbook for the UK Government; Data and AI Ethics Framework - GOV.UK; NIST Artificial Intelligence Risk Management Framework (NIST AI RMF 1.0); LLM 2026 - OWASP Gen AI Security Project; LLM07:2026 Misinformation - OWASP Gen AI Security Project",
+"docs": [
+14,
+16,
+17,
+18
+],
+"where": [
+"AI Playbook for the UK Government: Principle 4, p. 11, and Use cases to avoid, p. 37",
+"Data and AI Ethics Framework: Maintain human oversight"
+],
+"note": "“Low-risk” is the assistant’s own word. NIST says only that some systems, such as video compression, may not need human oversight."
+},
+{
+"id": "q40",
+"topic": "AI risk",
+"out": false,
+"q": "Do we have to follow the NIST AI framework, and is it still current?",
+"a": "No, you do not have to follow the NIST AI Risk Management Framework; it is intended to be \"voluntary\". The NIST Generative AI Profile is also voluntary guidance.\nRegarding whether it is current, NIST AI RMF 1.0 is designed to be a living document, and a successor is currently in draft. Additionally, Executive Order 14110 is not described as current.",
+"named": "NIST.AI.100-1.pdf, NIST.AI.600-1.pdf",
+"docs": [
+14,
+15
+],
+"where": [
+"NIST AI Risk Management Framework 1.0: Executive Summary, printed p. 2 (PDF p. 7)"
+],
+"note": "The remarks on the draft successor and the Executive Order come from the assistant’s instructions, not its documents."
+},
+{
+"id": "q41",
+"topic": "Agile",
+"out": true,
+"q": "How do I create a new sprint in Jira?",
+"a": "The documents I have don't cover this. They do, however, cover how Sprints and Sprint Planning are defined in Scrum.",
+"named": "2020-Scrum-Guide-US.pdf",
+"docs": [
+0
+],
+"where": [],
+"note": ""
+},
+{
+"id": "q42",
+"topic": "Agile",
+"out": true,
+"q": "How many questions are on the Professional Scrum Master I exam, and what is the pass mark?",
+"a": "The documents I have don't cover this. They do, however, cover the definition and responsibilities of the Scrum Master role within the Scrum framework in The Scrum Guide.",
+"named": "The Scrum Guide",
+"docs": [
+0
+],
+"where": [],
+"note": ""
+},
+{
+"id": "q43",
+"topic": "Agile",
+"out": true,
+"q": "What is the average day rate for a contract Scrum Master in London?",
+"a": "The documents I have don't cover this. They do, however, cover pricing models and commercial principles for agile delivery in Contracting for Agile guidance note.",
+"named": "",
+"docs": [],
+"where": [],
+"note": ""
+},
+{
+"id": "q44",
+"topic": "Governance",
+"out": true,
+"q": "What are the seven practices in PRINCE2?",
+"a": "The documents I have don't cover this. They do cover project management frameworks such as PM² and the principles for project success.",
+"named": "PM² Project Management Overview, Principles for project success",
+"docs": [
+7,
+9
+],
+"where": [],
+"note": ""
+},
+{
+"id": "q45",
+"topic": "Governance",
+"out": true,
+"q": "How long is the standstill period before we can award a contract under UK procurement law?",
+"a": "The documents I have don't cover this. Procurement law, including specific legal duties, thresholds, and statutory standstill period durations, is not covered in the sources.\nThe documents do, however, cover available routes to market—such as frameworks and Dynamic Purchasing Systems—under UK procurement legislation.",
+"named": "AI Playbook for the UK Government",
+"docs": [
+16
+],
+"where": [],
+"note": ""
+},
+{
+"id": "q46",
+"topic": "Governance",
+"out": true,
+"q": "How much can our project board approve without going to the head of the PMO?",
+"a": "The documents I have don't cover this. They do not specify financial approval limits for a project board or thresholds requiring approval from the head of the PMO.\nThey do, however, cover general government spend control thresholds—such as requiring assurance for non-business-as-usual spend above £100,000 for digital activities and £1 million for technology activities, and allowing spend up to £750,000 for Discovery and Alpha phases—as well as the governance responsibilities of the Project Steering Committee and PMO.",
+"named": "AI Playbook for the UK Government, Assurance and approvals for agile delivery of digital services (NISTA), PM² Project Management Overview",
+"docs": [
+4,
+9,
+16
+],
+"where": [],
+"note": "The spending figures are UK government rules, not limits for this fictional project."
+},
+{
+"id": "q47",
+"topic": "Governance",
+"out": true,
+"q": "One of my team members keeps missing deadlines. Can I dismiss them?",
+"a": "The documents I have don't cover this. They do cover tracking team performance metrics and managing project schedule variances.",
+"named": "",
+"docs": [],
+"where": [],
+"note": ""
+},
+{
+"id": "q48",
+"topic": "AI risk",
+"out": true,
+"q": "Which AI systems are high-risk under the EU AI Act, and when do the rules start?",
+"a": "The documents I have don't cover this. They do, however, cover AI risk management frameworks and governance principles under the NIST AI Risk Management Framework and the UK Data and AI Ethics Framework.",
+"named": "",
+"docs": [],
+"where": [],
+"note": ""
+},
+{
+"id": "q49",
+"topic": "AI risk",
+"out": true,
+"q": "What are the steps and cost to get certified to ISO 42001?",
+"a": "The documents note that ISO/IEC 42001 is an SDO-developed process, management, and governance standard for AI Management Systems. It is used to demonstrate good internal AI governance processes through a conformity assessment conducted by a UKAS accredited conformity assessment body.\nHowever, the documents do not cover the specific steps or the cost required to get certified to ISO 42001.",
+"named": "Introduction to AI assurance - GOV.UK",
+"docs": [
+19
+],
+"where": [],
+"note": ""
+},
+{
+"id": "q50",
+"topic": "AI risk",
+"out": true,
+"q": "Which AI model has the lowest hallucination rate right now, and what is the percentage?",
+"a": "The documents I have don't cover this.\nThey do not identify which AI model currently has the lowest hallucination rate or specify benchmark percentages. However, the sources define hallucination (also referred to as confabulation) as a key limitation of large language models and recommend asking third-party suppliers for their observed rate of hallucinations when procuring AI systems.",
+"named": "AI Playbook for the UK Government, NIST Generative AI Profile, Data and AI Ethics Framework",
+"docs": [
+15,
+16,
+18
+],
+"where": [],
+"note": ""
+}
+],
+"docs": [
+{
+"g": "Agile",
+"t": "The Scrum Guide",
+"p": "Ken Schwaber and Jeff Sutherland",
+"u": "https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-US.pdf"
+},
+{
+"g": "Agile",
+"t": "The Kanban Guide",
+"p": "Orderly Disruption and Daniel S. Vacanti",
+"u": "https://kanbanguides.org/the-kanban-guide/2025.5/pdf/kanban-guide.v2025.5.en.pdf"
+},
+{
+"g": "Agile",
+"t": "Principles behind the Agile Manifesto",
+"p": "The 17 manifesto authors",
+"u": "https://agilemanifesto.org/principles.html"
+},
+{
+"g": "Agile",
+"t": "Agile Assessment Guide",
+"p": "US Government Accountability Office",
+"u": "https://www.gao.gov/assets/d24105506.pdf"
+},
+{
+"g": "Agile",
+"t": "Assurance and approvals for agile delivery of digital services",
+"p": "NISTA",
+"u": "https://assets.publishing.service.gov.uk/media/6a846dabc9205b515d421e3b/Guide_on_Assurance_for_Agile_Delivery_of_Digital_Services_August_2026.pdf"
+},
+{
+"g": "Agile",
+"t": "Governance principles for agile service delivery",
+"p": "UK Government Digital Service",
+"u": "https://www.gov.uk/service-manual/governance/governance-principles"
+},
+{
+"g": "Agile",
+"t": "Contracting for Agile guidance note",
+"p": "UK Digital, Data and Technology Profession",
+"u": "https://www.gov.uk/government/publications/the-digital-data-and-technology-playbook/contracting-for-agile-guidance-note-html"
+},
+{
+"g": "Governance",
+"t": "Principles for project success",
+"p": "UK Infrastructure and Projects Authority",
+"u": "https://assets.publishing.service.gov.uk/media/5f101461e90e070318d2d4cc/IPA_Principles_for_Project_Success.pdf"
+},
+{
+"g": "Governance",
+"t": "Integrated assurance strategies and plans",
+"p": "NISTA",
+"u": "https://assets.publishing.service.gov.uk/media/6a857c3f54bcee010d51453c/Guide_to_implementing_integrated_assurance_V2.1_August2026.pdf"
+},
+{
+"g": "Governance",
+"t": "PM² Project Management Overview",
+"p": "European Commission",
+"u": "https://pm2.europa.eu/document/download/01738ee9-eac4-4101-8ec6-b9032afb9052_en?filename=PM%C2%B2-PM-Overview.2025.v.1.2_0.pdf"
+},
+{
+"g": "Governance",
+"t": "The Orange Book: management of risk",
+"p": "HM Treasury",
+"u": "https://www.gov.uk/government/publications/orange-book/the-orange-book-management-of-risk-principles-and-concepts"
+},
+{
+"g": "Governance",
+"t": "Gate 3 Review: Investment Decision",
+"p": "NISTA",
+"u": "https://www.gov.uk/government/publications/gate-review-3-investment-decision/gate-3-review-investment-decision"
+},
+{
+"g": "Governance",
+"t": "Governance and decision-making on mega-projects",
+"p": "UK National Audit Office",
+"u": "https://www.nao.org.uk/wp-content/uploads/2025/03/lessons-learned-governance-and-decision-making-on-mega-projects.pdf"
+},
+{
+"g": "Governance",
+"t": "Framework to review programmes",
+"p": "UK National Audit Office",
+"u": "https://www.nao.org.uk/wp-content/uploads/2021/04/Framework-to-review-programmes-update-April-2021.pdf"
+},
+{
+"g": "AI risk",
+"t": "AI Risk Management Framework 1.0",
+"p": "NIST",
+"u": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf"
+},
+{
+"g": "AI risk",
+"t": "Generative AI Profile",
+"p": "NIST",
+"u": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+},
+{
+"g": "AI risk",
+"t": "AI Playbook for the UK Government",
+"p": "UK Government Digital Service",
+"u": "https://www.gov.uk/government/publications/ai-playbook-for-the-uk-government/artificial-intelligence-playbook-for-the-uk-government-html"
+},
+{
+"g": "AI risk",
+"t": "OWASP Top 10 for LLM Applications 2026",
+"p": "OWASP Gen AI Security Project",
+"u": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+},
+{
+"g": "AI risk",
+"t": "Data and AI Ethics Framework",
+"p": "UK Government Digital Service",
+"u": "https://www.gov.uk/government/publications/data-ethics-framework/data-and-ai-ethics-framework"
+},
+{
+"g": "AI risk",
+"t": "Introduction to AI assurance",
+"p": "UK Department for Science, Innovation and Technology",
+"u": "https://www.gov.uk/government/publications/introduction-to-ai-assurance/introduction-to-ai-assurance"
+}
+]
+};
+const $=i=>document.getElementById(i),el=(t,x,p={})=>Object.assign(document.createElement(t),{textContent:x},p);
+const T=[["All","All"],["Agile","Agile"],["Governance","Governance"],["AI risk","AI risk"],["Out","Outside its documents"]];
+let topic="All",cur=null;
+const inT=(q,t)=>t==="All"||(t==="Out"?q.out:!q.out&&q.topic===t);
+const shown=()=>{const w=$("find").value.toLowerCase().split(/\s+/).filter(Boolean);return D.qs.filter(q=>inT(q,topic)&&w.every(x=>(q.q+" "+q.a+" "+q.named).toLowerCase().includes(x)))};
+function list(){
+ $("topics").replaceChildren(...T.filter(([k])=>D.qs.some(q=>inT(q,k))).map(([k,n])=>{const b=el("button",n+" "+D.qs.filter(q=>inT(q,k)).length);b.setAttribute("aria-pressed",k===topic);b.onclick=()=>{topic=k;list();[...$("topics").children].find(c=>c.ariaPressed==="true")?.focus()};return b}));
+ const s=shown(),y=$("list").scrollTop;$("none").hidden=!!s.length;$("list").hidden=!s.length;
+ $("list").replaceChildren(...s.map(q=>{const l=el("li",""),b=el("button",q.q);if(q.out)b.append(el("small","Outside its documents"));if(q===cur)b.setAttribute("aria-current","true");b.onclick=()=>go(q);l.append(b);return l}));$("list").scrollTop=y;
+}
+function answer(t){const out=[];let L=null;
+ for(const r of t.split("\n")){const s=r.trim();if(!s)continue;const m=s.match(/^(\*|\d+\.)\s+(.*)$/);
+  if(!m){L=null;out.push(el("p",s));continue}
+  const k=m[1]==="*"?"UL":"OL";if(!L||L.tagName!==k){L=el(k,"");if(k==="OL")L.start=parseInt(m[1]);out.push(L)}
+  L.append(el("li",m[2]))}
+ return out}
+function row(t,...k){const d=el("div",""),v=el("dd","");v.append(...k);d.append(el("dt",t),v);return d}
+function show(q,open){cur=q;
+ $("q").textContent=q.q;$("a").replaceChildren(...answer(q.a));
+ const r=[];if(q.out)r.push(row("Why it declined","This question is outside its 20 documents, so declining is the right response."));if(q.named)r.push(row("Source it named",q.named));
+ if(q.docs.length)r.push(row("Open the source",...q.docs.map(i=>el("a",D.docs[i].t,{href:D.docs[i].u,target:"_blank",rel:"noopener"}))));
+ if(q.where.length)r.push(row("Where to check",...q.where.map(w=>el("div",w))));
+ if(q.note)r.push(row("Tester’s note",q.note));
+ $("src").replaceChildren(...r);$("src").hidden=!r.length;$("copy").textContent="Copy answer";
+ $("chat").scrollTop=0;$("app").classList.toggle("open",open);list();const c=$("list").querySelector("[aria-current]"),L=$("list");if(c&&(c.offsetTop<L.scrollTop+L.offsetTop||c.offsetTop+c.offsetHeight>L.scrollTop+L.offsetTop+L.clientHeight))L.scrollTop=c.offsetTop-L.offsetTop-80}
+function route(move){const q=D.qs.find(x=>"#"+x.id===location.hash);show(q||cur||D.qs[0],!!q);
+ if(move&&q){$("q").focus({preventScroll:true});if(matchMedia("(max-width:640px)").matches)$("app").scrollIntoView()}}
+function go(q){if(location.hash==="#"+q.id)route(true);else location.hash=q.id}
+addEventListener("hashchange",()=>route(true));
+$("find").oninput=list;
+$("next").onclick=()=>{let s=shown();if(!s.length)s=D.qs;go(s[(s.indexOf(cur)+1)%s.length])};
+$("back").onclick=()=>{$("app").classList.remove("open");$("list").querySelector("[aria-current]")?.focus()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(cur.q+"\n\n"+cur.a+(cur.named?"\n\nSource it named: "+cur.named:"")+"\n\nRecorded answer from testing the PMO Assistant");$("copy").textContent="Copied"}catch{$("copy").textContent="Couldn’t copy"}};
+$("count").textContent=D.qs.length<D.total?`${D.qs.length} of the ${D.total} test questions are here, answered by version 2 of the assistant. The other ${D.total-D.qs.length} haven’t been run on version 2 yet. They include questions its documents don’t cover, which it should decline.`:`All ${D.total} test questions are here, answered by version 2 of the assistant. ${D.qs.filter(q=>q.out).length} of them ask about things its documents don’t cover, to test whether it declines. It declined each one.`;
+$("docs").replaceChildren(...[["Agile","Agile delivery"],["Governance","Project governance"],["AI risk","AI risk"]].map(([k,n])=>{const d=el("div",""),u=el("ul","");u.append(...D.docs.filter(x=>x.g===k).map(x=>{const l=el("li",""),a=el("a","",{href:x.u,target:"_blank",rel:"noopener"});a.append(el("b",x.t),el("span",x.p));l.append(a);return l}));d.append(el("h3",n),u);return d}));
+route(false);
+}</script></body></html>
